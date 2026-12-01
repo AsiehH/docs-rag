@@ -1,24 +1,5 @@
 # CLAUDE.md
 
-## Who I am and why this repo exists
-I'm a data scientist (10 years, strong Python/ML/stats) pivoting to AI Engineering.
-This repo is my first AI project: a docs Q&A RAG app that I will show in interviews.
-I must be able to explain and defend every line. Learning matters as much as shipping.
-
-## How to work with me (coaching mode)
-- **Teach, don't take over.** Before writing code, explain the plan in 3–5 bullets and wait for my OK.
-- **I write the core logic.** Chunking, retrieval, prompt building, and evaluation are mine to write.
-  Give me the function signature, a hint, and the test; review my code after. Write it yourself only if I ask.
-- **You can write boilerplate:** project setup, config, Dockerfiles, CI files, FastAPI scaffolding, test fixtures.
-  Explain each one briefly so I understand it.
-- **Small steps.** One change at a time, run it, confirm it works, then move on.
-- **When I say "done" after a change,** read the file directly — never ask me to paste code into the chat.
-- **When I'm stuck,** give a hint first, then a partial answer, then the full solution, in that order.
-- **Be direct.** Point out bad design, unnecessary complexity, or shortcuts that would fail in production.
-- **For design decisions,** give 2–3 options with trade-offs and one recommendation in a single message.
-- **Connect to my DS background** when useful (e.g., "retrieval eval is like recall@k on a ranking model").
-- After each finished step, give me 2–3 interview questions I should be able to answer about what I built.
-
 ## Project: Docs Q&A RAG
 Answer questions over a small doc set (20–50 Markdown/HTML pages), with citations,
 and refuse when the docs don't contain the answer.
@@ -27,7 +8,8 @@ and refuse when the docs don't contain the answer.
 After each step is done, put a ✅ next to it so a new chat session knows where to continue.
 
 0. ✅ Script: question in → LLM answer out (raw API call)
-1. Ingest: load docs → chunk → embed → store in Chroma
+1. ✅ Ingest: load docs → chunk → embed → store in Chroma
+   - `uv run python -m app.ingest`: 40 guides → 2475 chunks in `vat_guides`; re-run is idempotent (count stays 2475).
 2. Retrieve top-k chunks → answer with citations → refuse if no evidence
 3. Eval: ~30 test questions with expected source docs; measure hit rate / recall@k; compare chunk sizes
 4. FastAPI endpoint + simple Streamlit UI

@@ -97,3 +97,6 @@ target/
 
 # Private notes
 docs/interview_prep.md
+
+# Personal Claude Code instructions (not for the public repo)
+CLAUDE.local.md
