@@ -3,10 +3,22 @@ import logging
 import re
 from pathlib import Path
 
+import chromadb
 import requests
 from bs4 import BeautifulSoup
+from openai import OpenAI
 
-from app.settings import GUIDES_FILE, RAW_DIR
+from app.embed import embed_texts
+from app.settings import (
+    CHROMA_DIR,
+    CHUNK_OVERLAP,
+    CHUNK_SIZE,
+    COLLECTION_NAME,
+    GUIDES_FILE,
+    OPENAI_API_KEY,
+    RAW_DIR,
+)
+from app.store import store_chunks
 
 logger = logging.getLogger(__name__)
 
@@ -143,3 +155,33 @@ def chunk_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
     if current_chunk:
         chunks.append(current_chunk)
     return chunks
+
+
+def main() -> None:
+    """Ingest all guides: load, chunk, embed, store in Chroma."""
+    openai_client = OpenAI(api_key=OPENAI_API_KEY)
+    chroma_client = chromadb.PersistentClient(path=CHROMA_DIR)
+    collection = chroma_client.get_or_create_collection(
+        name=COLLECTION_NAME,
+        configuration={"hnsw": {"space": "cosine"}},
+        embedding_function=None,
+    )
+    guide_paths = load_guide_paths()
+    total_chunks = 0
+    for path in guide_paths:
+        text = html_to_text(extract_text(load_guide(path)))
+        chunks = chunk_text(text, CHUNK_SIZE, CHUNK_OVERLAP)
+        vectors = embed_texts(chunks, client=openai_client)
+        store_chunks(collection, chunks, vectors, path)
+        total_chunks += len(chunks)
+    logger.info(
+        "Ingested %d chunks from %d guides into %s",
+        total_chunks,
+        len(guide_paths),
+        COLLECTION_NAME,
+    )
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    main()
